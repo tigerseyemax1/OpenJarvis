@@ -523,7 +523,7 @@ export const useAppStore = create<AppState>((set, get) => {
       }
 
       set({ selectedModel: model });
-    }
+    },
     setServerInfo: (info: ServerInfo | null) => set({ serverInfo: info }),
     setSavings: (data: SavingsData | null) => set({ savings: data }),
     incrementSavings: (usage: TokenUsage) => {
