@@ -41,6 +41,7 @@ const OPTIN_NAME_KEY = 'openjarvis-display-name';
 const OPTIN_EMAIL_KEY = 'openjarvis-email';
 const OPTIN_ANONID_KEY = 'openjarvis-anon-id';
 const OPTIN_SEEN_KEY = 'openjarvis-optin-seen';
+const SELECTED_MODEL_KEY = 'openjarvis-selected-model';
 
 interface ConversationStore {
   version: 1;
@@ -213,7 +214,7 @@ interface AppState {
   // Actions: models & server
   setModels: (models: ModelInfo[]) => void;
   setModelsLoading: (loading: boolean) => void;
-  setSelectedModel: (model: string) => void;
+  setSelectedModel: (model: string, persist?: boolean) => void;
   setServerInfo: (info: ServerInfo | null) => void;
   setSavings: (data: SavingsData | null) => void;
   incrementSavings: (usage: TokenUsage) => void;
@@ -285,7 +286,7 @@ export const useAppStore = create<AppState>((set, get) => {
 
     models: [],
     modelsLoading: true,
-    selectedModel: '',
+    selectedModel: localStorage.getItem(SELECTED_MODEL_KEY) ||'',
     serverInfo: null,
     savings: null,
 
@@ -516,7 +517,13 @@ export const useAppStore = create<AppState>((set, get) => {
         return { models };
       }),
     setModelsLoading: (loading: boolean) => set({ modelsLoading: loading }),
-    setSelectedModel: (model: string) => set({ selectedModel: model }),
+    setSelectedModel: (model: string, persist = true) => {
+      if (persist) {
+        localStorage.setItem(SELECTED_MODEL_KEY, model);
+      }
+
+      set({ selectedModel: model });
+    }
     setServerInfo: (info: ServerInfo | null) => set({ serverInfo: info }),
     setSavings: (data: SavingsData | null) => set({ savings: data }),
     incrementSavings: (usage: TokenUsage) => {
