@@ -99,7 +99,10 @@ export function SetupScreen({ onReady }: { onReady: () => void }) {
           fetchRecommendedModel().catch(() => ({ model: '', reason: '' })),
         ]);
         const store = useAppStore.getState();
-        const hadSelection = !!store.selectedModel;
+        const hadSelection = models.some(
+          (m) => m.id === store.selectedModel
+            && !isEmbedOnlyModel(m.id)
+          );
         store.setModels(models);
         store.setModelsLoading(false);
         const chatModels = models.filter((m) => !isEmbedOnlyModel(m.id));
@@ -107,7 +110,7 @@ export function SetupScreen({ onReady }: { onReady: () => void }) {
           ? rec.model
           : chatModels[0]?.id || '';
         if (recommended && !hadSelection) {
-          store.setSelectedModel(recommended);
+          store.setSelectedModel(recommended, false);
         }
       } catch {
         // Non-fatal: store.setModels auto-selects on later fetch, and
